@@ -48,7 +48,8 @@ valor por una lista separada por comas con los dominios del admin y de la app.
 `PasswordResetService`: token de 32 bytes de `SecureRandom`; en base se guarda solo su SHA-256; expira en
 `app.password-reset.token-expiry-minutes` (60); enfriamiento `cooldown-minutes` (1); revoca tokens previos; la
 respuesta no revela si el email existe. Enlace: `app.password-reset.frontend-url` + `reset-path` + `?token=`.
-Correo con `EmailService` y la plantilla `templates/email/password-reset.html` vía SMTP (`MAIL_*`).
+Correo con `EmailService` y la plantilla `templates/email/password-reset.html`, enviado por `GmailSender` con la API
+de Gmail (HTTPS, OAuth con refresh token; Railway Hobby bloquea SMTP).
 
 ## Secretos y variables de entorno
 
@@ -56,7 +57,8 @@ Correo con `EmailService` y la plantilla `templates/email/password-reset.html` v
 |---|---|---|
 | `MONGODB_URI` | Sí (incluye usuario y contraseña) | Conexión a MongoDB |
 | `JWT_SECRET` | Sí | Firma de tokens del panel |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | Sí (contraseña de aplicación de Gmail) | Envío de correos |
+| `MAIL_USERNAME` | No | Cuenta Gmail remitente |
+| `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | Sí | Envío de correos por la API de Gmail. Opcionales: vacías, el envío falla |
 | `VPS_TOKEN_SECRET` (+ `VPS_TOKEN_KID`) | Sí | Firma de los tokens del VPS propio (≥ 32 caracteres; el mismo par va en `VPS_TOKEN_SECRETS` del VPS). Opcional: vacía, `/api/vps/*` responde 503 |
 
 Reglas:

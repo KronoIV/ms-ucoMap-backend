@@ -8,7 +8,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -20,10 +19,10 @@ import org.thymeleaf.context.Context;
 @RequiredArgsConstructor
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final GmailSender gmailSender;
     private final TemplateEngine templateEngine;
 
-    @Value("${spring.mail.username}")
+    @Value("${app.mail.from}")
     private String fromAddress;
 
     @Value("${app.password-reset.email-subject}")
@@ -38,13 +37,13 @@ public class EmailService {
         String htmlBody = templateEngine.process("email/password-reset", ctx);
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessage message = gmailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromAddress);
             helper.setTo(toEmail);
             helper.setSubject(resetEmailSubject);
             helper.setText(htmlBody, true);
-            mailSender.send(message);
+            gmailSender.send(message);
             log.info("Password reset email dispatched to [{}]", toEmail);
         } catch (MailException | MessagingException e) {
             // Log technical details but never expose them to the caller

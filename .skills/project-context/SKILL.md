@@ -38,8 +38,9 @@ MongoDB local para desarrollo: `docker run -d --name ucomap-mongo -p 27017:27017
 
 - `src/main/resources/application.properties` no contiene secretos: usa `${VAR}`.
   `spring.config.import=optional:file:.env[.properties]` carga `backend/.env` (git-ignorado) si existe.
-- Obligatorias: `MONGODB_URI`, `JWT_SECRET` (≥ 32 caracteres, lo valida `JwtUtil.init()`), `MAIL_USERNAME`,
-  `MAIL_PASSWORD`.
+- Obligatorias: `MONGODB_URI`, `JWT_SECRET` (≥ 32 caracteres, lo valida `JwtUtil.init()`), `MAIL_USERNAME`.
+- Correo (opcionales; sin ellas «olvidé mi contraseña» falla al enviar): `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`,
+  `GMAIL_REFRESH_TOKEN` (API de Gmail por HTTPS; Railway Hobby bloquea SMTP).
 - Opcionales con valor por defecto: `RATE_LIMIT_MAX`
   (600), `RATE_LIMIT_AUTH_MAX` (10), `RATE_LIMIT_WINDOW` (60), `RATE_LIMIT_TRUSTED_PROXIES`, `LOG_LEVEL` (INFO).
 - VPS propio (opcionales; sin `VPS_BASE_URL` o `VPS_TOKEN_SECRET`, `/api/vps/*` responde 503): `VPS_BASE_URL`,

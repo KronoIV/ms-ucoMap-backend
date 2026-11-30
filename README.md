@@ -69,8 +69,8 @@ Si exportas la variable en la terminal o la defines en el IDE, esa tiene priorid
 |---|---|---|---|
 | `MONGODB_URI` | **Sí** | Conexión a MongoDB | Local: `mongodb://localhost:27017/ucomap`. Producción: la entrega el responsable (Atlas). |
 | `JWT_SECRET` | **Sí** (≥ 32 caracteres) | Firma de los JWT del panel | Local: cualquier texto largo (`openssl rand -base64 48`). Producción: responsable. |
-| `MAIL_USERNAME` | **Sí** | Remitente SMTP (Gmail) | Local: un valor ficticio basta para arrancar. Real: responsable. |
-| `MAIL_PASSWORD` | **Sí** | Contraseña de aplicación de Gmail | Ídem. Sin la real, «olvidé mi contraseña» falla al enviar. |
+| `MAIL_USERNAME` | **Sí** | Cuenta Gmail remitente | Local: un valor ficticio basta para arrancar. Real: responsable. |
+| `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | No | Envío de correos por la API de Gmail | Ver «Correo (API de Gmail)». Sin ellas, «olvidé mi contraseña» falla al enviar. |
 | `VPS_BASE_URL` | No | URL pública del VPS propio que reciben la app y el panel | Responsable / infraestructura. Vacía: `/api/vps/*` responde 503. |
 | `VPS_TOKEN_SECRET` | No (≥ 32 caracteres si se define) | Firma de los tokens del VPS propio | El mismo par `kid:secreto` debe estar en `VPS_TOKEN_SECRETS` del VPS. Vacía: 503. |
 | `VPS_TOKEN_KID` | No (`k1`) | Identificador del secreto (permite rotarlo) | Debe coincidir con el VPS. |
@@ -81,13 +81,30 @@ Si exportas la variable en la terminal o la defines en el IDE, esa tiene priorid
 | `LOG_LEVEL` | No | Nivel de log de `co.edu.uco.ucomap` | `INFO` por defecto. |
 
 Variables que **debe proporcionar el responsable o infraestructura**: `MONGODB_URI` de producción, `JWT_SECRET` de
-producción, `MAIL_USERNAME`/`MAIL_PASSWORD` y `VPS_TOKEN_SECRET`. Nunca las subas al
+producción, `MAIL_USERNAME`/`GMAIL_*` y `VPS_TOKEN_SECRET`. Nunca las subas al
 repositorio.
 
 Otros valores fijos en `application.properties` (sin variable): puerto `8080`, `app.data.init-on-startup=true`,
-`app.cors.allowed-origins=*`, expiración JWT 24 h, SMTP `smtp.gmail.com:587`, enlace de restablecer contraseña
+`app.cors.allowed-origins=*`, expiración JWT 24 h, enlace de restablecer contraseña
 `https://uco-map.netlify.app/reset-password`. Para cambiarlos en local sin editar el archivo usa argumentos:
 `./mvnw spring-boot:run -Dspring-boot.run.arguments=--app.password-reset.frontend-url=http://localhost:5173`.
+
+### Correo (API de Gmail)
+
+Railway (plan Hobby) bloquea el SMTP saliente, así que `GmailSender` envía el correo de «olvidé mi contraseña» con la
+API REST de Gmail por HTTPS, en nombre de la cuenta `MAIL_USERNAME`. Credenciales (una vez, con esa cuenta):
+
+1. [Google Cloud Console](https://console.cloud.google.com/): crea un proyecto y habilita **Gmail API**.
+2. **Google Auth Platform**: tipo de usuario *Externo* y, en *Público*, **Publicar app** (en modo *Prueba* el refresh
+   token vence a los 7 días).
+3. **Clientes › Crear cliente › Aplicación web**, con el URI de redireccionamiento
+   `https://developers.google.com/oauthplayground`.
+4. [OAuth 2.0 Playground](https://developers.google.com/oauthplayground): engranaje › *Use your own OAuth credentials*
+   (ID y secreto del cliente), autoriza el alcance `https://www.googleapis.com/auth/gmail.send` con la cuenta
+   remitente (acepta el aviso de app no verificada) y pulsa *Exchange authorization code for tokens*.
+5. Define `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` y `GMAIL_REFRESH_TOKEN` en el servicio (Railway › Variables).
+
+Si el log dice `invalid_grant`, el refresh token se revocó (p. ej. cambió la contraseña de la cuenta): repite 4 y 5.
 
 ## 7. Ejecutar en desarrollo
 
@@ -196,7 +213,7 @@ Todas las respuestas van en `{ "data": ..., "succeeded": true }`; los errores en
 | `POST /api/vps/token` → 503 | Faltan `VPS_BASE_URL` o `VPS_TOKEN_SECRET` (normal si no usas el VPS propio). |
 | El VPS propio responde 401 a los tokens | `VPS_TOKEN_KID`/`VPS_TOKEN_SECRET` no coinciden con `VPS_TOKEN_SECRETS` del VPS. |
 | `VPS_TOKEN_SECRET must be at least 32 characters` | Usa un secreto más largo o deja la variable vacía. |
-| «Olvidé mi contraseña» no llega | `MAIL_*` ficticias o contraseña de aplicación inválida. |
+| «Olvidé mi contraseña» no llega o responde 500 | Faltan `GMAIL_*` o el refresh token se revocó (`invalid_grant` en el log): ver «Correo (API de Gmail)». |
 | 401 en endpoints del panel | Falta `Authorization: Bearer`, token vencido (24 h) o emitido antes de un cambio de contraseña. |
 | 429 Too Many Requests | Rate limit por IP; en local sube `RATE_LIMIT_MAX`/`RATE_LIMIT_AUTH_MAX`. |
 | `docker build` falla en `mvnw package` | Una prueba falla; corre `./mvnw test` y corrígela. |

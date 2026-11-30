@@ -20,7 +20,7 @@ la imagen no se construye (y el despliegue tampoco).
 
 `src/test/resources/application.properties` **reemplaza** al de `main` en el classpath de pruebas:
 Mongo `localhost` (nunca producción), `app.data.init-on-startup=false`, `app.mongo.ensure-indexes=false`, secretos
-ficticios (`app.jwt.secret`, `spring.mail.*`) y límites de rate altos. Si agregas una propiedad
+ficticios (`app.jwt.secret`, `app.mail.from`) y límites de rate altos. Si agregas una propiedad
 nueva con `@Value` sin valor por defecto, agrégala también aquí o fallará el contexto de las pruebas.
 
 ## Tipos de prueba existentes (`src/test/java/co/edu/uco/ucomap/`)

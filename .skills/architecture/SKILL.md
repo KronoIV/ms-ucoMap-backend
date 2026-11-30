@@ -59,7 +59,7 @@ common/
 | Sesiones | `service/DeviceSessionService.java`, `SessionEventPublisher.java` | Ping de la app, estadísticas y stream SSE para el panel. |
 | Analítica | `service/AnalyticsService.java`, `service/analytics/*` | Indicadores por periodo, zona horaria y plataforma. |
 | VPS propio | `service/UcoVpsService.java`, `controller/UcoVpsController.java`, `dto/UcoVpsDTO.java` | Firma tokens HS256 con `kid` (`iss=ucomap-backend`, `aud=ucomap-vps`; alcance `localize` 10 min o `admin` 30 min). No llama al VPS. |
-| Contraseña | `service/PasswordResetService.java`, `EmailService.java`, `templates/email/password-reset.html` | Token aleatorio guardado como hash, enfriamiento, correo Thymeleaf. |
+| Contraseña | `service/PasswordResetService.java`, `EmailService.java`, `GmailSender.java`, `templates/email/password-reset.html` | Token aleatorio guardado como hash, enfriamiento, correo Thymeleaf enviado con la API de Gmail (HTTPS). |
 
 ## Convenciones
 
