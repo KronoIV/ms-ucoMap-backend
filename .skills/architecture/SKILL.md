@@ -58,7 +58,7 @@ common/
 | Viajes | `service/NavigationTripService.java` | Upsert público por `tripId`, heartbeats, expiración por inactividad, resumen y CSV. |
 | Sesiones | `service/DeviceSessionService.java`, `SessionEventPublisher.java` | Ping de la app, estadísticas y stream SSE para el panel. |
 | Analítica | `service/AnalyticsService.java`, `service/analytics/*` | Indicadores por periodo, zona horaria y plataforma. |
-| VPS propio | `service/UcoVpsService.java`, `controller/UcoVpsController.java`, `dto/UcoVpsDTO.java` | Firma tokens HS256 con `kid` (`iss=ucomap-backend`, `aud=ucomap-vps`; alcance `localize` 10 min o `admin` 30 min). No llama al VPS. |
+| VPS | `service/UcoVpsService.java`, `controller/UcoVpsController.java`, `dto/UcoVpsDTO.java` | Firma tokens HS256 con `kid` (`iss=ucomap-backend`, `aud=ucomap-vps`; alcance `localize` 10 min o `admin` 30 min). No llama al VPS. |
 | Contraseña | `service/PasswordResetService.java`, `EmailService.java`, `GmailSender.java`, `templates/email/password-reset.html` | Token aleatorio guardado como hash, enfriamiento, correo Thymeleaf enviado con la API de Gmail (HTTPS). |
 
 ## Convenciones
@@ -67,7 +67,7 @@ common/
 - Logs con `@Slf4j` y parámetros `{}`; nunca registrar contraseñas, tokens ni URIs con credenciales. El patrón de
   log elimina saltos de línea (prevención de inyección en logs).
 - Fechas como `Instant` (UTC). Coordenadas GPS en `GpsPoint {lat, lng}`; coordenadas AR en `ArPoint {x, y, z}`
-  (espacio del map set del VPS propio).
+  (espacio del map set del VPS).
 - Borrado lógico frecuente con `active=false` (edificios, nodos, salones, usuarios) en lugar de eliminar.
 
 ## Dónde poner un cambio

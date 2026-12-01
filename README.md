@@ -12,7 +12,7 @@ del campus en MongoDB y los sirve al panel de administración y a la app de los 
 - Autenticar a los administradores (JWT) y proteger las operaciones de escritura.
 - Recibir la telemetría de la app (sesiones y recorridos) y calcular la analítica del panel.
 - Guardar el *navmesh* interior que genera el admin y entregarlo a la app.
-- Firmar los tokens del **VPS propio** (`vps-server`) para la app y el panel. No le reenvía fotos: los clientes lo
+- Firmar los tokens del **VPS** (`vps-server`) para la app y el panel. No le reenvía fotos: los clientes lo
   llaman directo.
 - Enviar el correo de restablecer contraseña (SMTP).
 
@@ -50,7 +50,7 @@ cp .env.example .env        # y edita los valores (ver sección 6)
 ```
 
 Se recomienda clonar los repos como carpetas hermanas (`backend/`, `uco-map-admin/`, `uco-map-app/` y, si se usa el
-VPS propio, `vps-server/`).
+VPS, `vps-server/`).
 
 ## 5. Instalar dependencias
 
@@ -71,10 +71,10 @@ Si exportas la variable en la terminal o la defines en el IDE, esa tiene priorid
 | `JWT_SECRET` | **Sí** (≥ 32 caracteres) | Firma de los JWT del panel | Local: cualquier texto largo (`openssl rand -base64 48`). Producción: responsable. |
 | `MAIL_USERNAME` | **Sí** | Cuenta Gmail remitente | Local: un valor ficticio basta para arrancar. Real: responsable. |
 | `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | No | Envío de correos por la API de Gmail | Ver «Correo (API de Gmail)». Sin ellas, «olvidé mi contraseña» falla al enviar. |
-| `VPS_BASE_URL` | No | URL pública del VPS propio que reciben la app y el panel | Responsable / infraestructura. Vacía: `/api/vps/*` responde 503. |
-| `VPS_TOKEN_SECRET` | No (≥ 32 caracteres si se define) | Firma de los tokens del VPS propio | El mismo par `kid:secreto` debe estar en `VPS_TOKEN_SECRETS` del VPS. Vacía: 503. |
+| `VPS_BASE_URL` | No | URL pública del VPS que reciben la app y el panel | Responsable / infraestructura. Vacía: `/api/vps/*` responde 503. |
+| `VPS_TOKEN_SECRET` | No (≥ 32 caracteres si se define) | Firma de los tokens del VPS | El mismo par `kid:secreto` debe estar en `VPS_TOKEN_SECRETS` del VPS. Vacía: 503. |
 | `VPS_TOKEN_KID` | No (`k1`) | Identificador del secreto (permite rotarlo) | Debe coincidir con el VPS. |
-| `VPS_MAP_SET_ID` | No (`uco`) | Map set del campus en el VPS propio | Ajuste propio. |
+| `VPS_MAP_SET_ID` | No (`uco`) | Map set del campus en el VPS | Ajuste propio. |
 | `VPS_TOKEN_TTL_SECONDS` / `VPS_ADMIN_TOKEN_TTL_SECONDS` | No (600 / 1800) | Vigencia de los tokens de la app y del panel | Ajuste propio. |
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_AUTH_MAX` / `RATE_LIMIT_WINDOW` | No | Peticiones por IP (600 / 10 por 60 s) | Ajuste propio. |
 | `RATE_LIMIT_TRUSTED_PROXIES` | No | IPs/CIDR cuyo `X-Forwarded-For` se acepta | Por defecto redes privadas y loopback. |
@@ -189,7 +189,7 @@ Todas las respuestas van en `{ "data": ..., "succeeded": true }`; los errores en
 | Navegación interior | `/api/navigation/navmesh` y `/elevators` (lectura pública); conexiones, parches, ediciones, bloqueos | ADMIN |
 | Telemetría | `POST /api/sessions/ping`, `POST /api/trips`, `GET /api/trips/popular` | Público |
 | Analítica | `/api/sessions`, `/api/trips`, `/api/analytics` | ADMIN |
-| VPS propio | `POST /api/vps/token` (público, alcance `localize`), `POST /api/vps/admin-token` (alcance `admin`) | ADMIN |
+| VPS | `POST /api/vps/token` (público, alcance `localize`), `POST /api/vps/admin-token` (alcance `admin`) | ADMIN |
 | Usuarios | `/api/users` | ADMIN |
 
 ## 12. Conexión con Admin y App
@@ -198,7 +198,7 @@ Todas las respuestas van en `{ "data": ..., "succeeded": true }`; los errores en
   `app.password-reset.frontend-url` (la URL del admin).
 - **App** apunta aquí con `VITE_API_BASE` (build) o `BACKEND_URL` (proxy de desarrollo).
 - CORS permite cualquier origen, así que admin (`:5173`) y app (`:5174`) locales funcionan sin cambios.
-- **VPS propio:** el backend no lo llama; solo firma tokens con el secreto compartido. Arranque local y variables
+- **VPS:** el backend no lo llama; solo firma tokens con el secreto compartido. Arranque local y variables
   del VPS en `vps-server/README.md`.
 - Si cambias un contrato, actualiza `uco-map-admin/src/services` + `src/types` y `uco-map-app/src/services`.
 
@@ -210,8 +210,8 @@ Todas las respuestas van en `{ "data": ..., "succeeded": true }`; los errores en
 | `JWT_SECRET must be at least 32 characters` | Usa un secreto más largo. |
 | `Timed out after 30000 ms while waiting to connect` (Mongo) | MongoDB no está corriendo: `docker start ucomap-mongo`. Revisa `MONGODB_URI`. |
 | `Port 8080 was already in use` | Otro proceso usa 8080 (`lsof -i :8080`). El puerto está fijo en `application.properties`; libera el puerto o usa `-Dspring-boot.run.arguments=--server.port=8081` y apunta los frontends a ese puerto. |
-| `POST /api/vps/token` → 503 | Faltan `VPS_BASE_URL` o `VPS_TOKEN_SECRET` (normal si no usas el VPS propio). |
-| El VPS propio responde 401 a los tokens | `VPS_TOKEN_KID`/`VPS_TOKEN_SECRET` no coinciden con `VPS_TOKEN_SECRETS` del VPS. |
+| `POST /api/vps/token` → 503 | Faltan `VPS_BASE_URL` o `VPS_TOKEN_SECRET` (normal si no usas el VPS). |
+| El VPS responde 401 a los tokens | `VPS_TOKEN_KID`/`VPS_TOKEN_SECRET` no coinciden con `VPS_TOKEN_SECRETS` del VPS. |
 | `VPS_TOKEN_SECRET must be at least 32 characters` | Usa un secreto más largo o deja la variable vacía. |
 | «Olvidé mi contraseña» no llega o responde 500 | Faltan `GMAIL_*` o el refresh token se revocó (`invalid_grant` en el log): ver «Correo (API de Gmail)». |
 | 401 en endpoints del panel | Falta `Authorization: Bearer`, token vencido (24 h) o emitido antes de un cambio de contraseña. |

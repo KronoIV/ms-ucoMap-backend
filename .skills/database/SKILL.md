@@ -51,7 +51,7 @@ erDiagram
 
 - `BuildingNodeSync` mantiene **1:1** cada `Building` activo con un nodo `BUILDING` (crear/mover/ocultar). Al
   borrar un nodo de grafo se usa `active=false`; `GraphService` filtra aristas cuyos extremos no están activos.
-- `Room.arPosition` y todos los `ArPoint` están en el **espacio del map set del VPS propio** (metros). Si cambia el
+- `Room.arPosition` y todos los `ArPoint` están en el **espacio del map set del VPS** (metros). Si cambia el
   map set (`VPS_MAP_SET_ID`) hay que rehacer puntos AR, parches, conexiones y el navmesh.
 
 ## Índices

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Pattern;
 
 import java.time.Instant;
 
-/** Tokens cortos para hablar directo con el VPS propio (vps-server). */
+/** Tokens cortos para hablar directo con el VPS (vps-server). */
 public final class UcoVpsDTO {
 
     private UcoVpsDTO() {

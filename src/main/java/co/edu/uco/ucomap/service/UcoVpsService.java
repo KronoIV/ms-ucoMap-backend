@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Emite los tokens del VPS propio (vps-server, DESIGN.md §10): HS256 con {@code kid}, emisor "ucomap-backend",
+ * Emite los tokens del VPS (vps-server, DESIGN.md §10): HS256 con {@code kid}, emisor "ucomap-backend",
  * audiencia "ucomap-vps", 10 min para la app (alcance localize) y 30 min para el admin.
  * El secreto se comparte con el VPS (VPS_TOKEN_SECRETS=kid:secreto); el backend nunca llama al VPS.
  */
@@ -51,7 +51,7 @@ public class UcoVpsService {
         this.tokenTtlSeconds = tokenTtlSeconds;
         this.adminTokenTtlSeconds = adminTokenTtlSeconds;
         if (!isConfigured()) {
-            log.info("VPS propio sin configurar (VPS_BASE_URL / VPS_TOKEN_SECRET): /api/vps/* responde 503");
+            log.info("VPS sin configurar (VPS_BASE_URL / VPS_TOKEN_SECRET): /api/vps/* responde 503");
         }
     }
 

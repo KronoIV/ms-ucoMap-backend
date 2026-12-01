@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.security.Principal;
 
 /**
- * Tokens del VPS propio. La app y el panel hablan directo con el VPS (imágenes y archivos grandes no pasan por
+ * Tokens del VPS. La app y el panel hablan directo con el VPS (imágenes y archivos grandes no pasan por
  * este backend); aquí solo se decide quién puede hacerlo y por cuánto tiempo.
  */
 @RestController
@@ -25,7 +25,7 @@ import java.security.Principal;
 @RequiredArgsConstructor
 public class UcoVpsController {
 
-    static final String NOT_CONFIGURED = "El VPS propio no está configurado en el servidor.";
+    static final String NOT_CONFIGURED = "El VPS no está configurado en el servidor.";
 
     private final UcoVpsService vpsService;
 

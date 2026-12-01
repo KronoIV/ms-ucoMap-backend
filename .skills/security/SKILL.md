@@ -59,7 +59,7 @@ de Gmail (HTTPS, OAuth con refresh token; Railway Hobby bloquea SMTP).
 | `JWT_SECRET` | Sí | Firma de tokens del panel |
 | `MAIL_USERNAME` | No | Cuenta Gmail remitente |
 | `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` / `GMAIL_REFRESH_TOKEN` | Sí | Envío de correos por la API de Gmail. Opcionales: vacías, el envío falla |
-| `VPS_TOKEN_SECRET` (+ `VPS_TOKEN_KID`) | Sí | Firma de los tokens del VPS propio (≥ 32 caracteres; el mismo par va en `VPS_TOKEN_SECRETS` del VPS). Opcional: vacía, `/api/vps/*` responde 503 |
+| `VPS_TOKEN_SECRET` (+ `VPS_TOKEN_KID`) | Sí | Firma de los tokens del VPS (≥ 32 caracteres; el mismo par va en `VPS_TOKEN_SECRETS` del VPS). Opcional: vacía, `/api/vps/*` responde 503 |
 
 Reglas:
 

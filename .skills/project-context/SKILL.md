@@ -12,7 +12,7 @@ API REST (`/api/**`) que da servicio a dos clientes:
 - **Panel admin** (`uco-map-admin`, React): CRUD de datos del campus, navmesh, eventos, usuarios, analítica. Usa JWT.
 - **App** (`uco-map-app`, web móvil AR): lee datos públicos y envía telemetría (sesiones y recorridos). Sin login.
 
-Además firma los tokens del VPS propio
+Además firma los tokens del VPS
 (`vps-server`; no le reenvía fotos) y envía el correo de
 restablecer contraseña por SMTP (Gmail).
 
@@ -43,7 +43,7 @@ MongoDB local para desarrollo: `docker run -d --name ucomap-mongo -p 27017:27017
   `GMAIL_REFRESH_TOKEN` (API de Gmail por HTTPS; Railway Hobby bloquea SMTP).
 - Opcionales con valor por defecto: `RATE_LIMIT_MAX`
   (600), `RATE_LIMIT_AUTH_MAX` (10), `RATE_LIMIT_WINDOW` (60), `RATE_LIMIT_TRUSTED_PROXIES`, `LOG_LEVEL` (INFO).
-- VPS propio (opcionales; sin `VPS_BASE_URL` o `VPS_TOKEN_SECRET`, `/api/vps/*` responde 503): `VPS_BASE_URL`,
+- VPS (opcionales; sin `VPS_BASE_URL` o `VPS_TOKEN_SECRET`, `/api/vps/*` responde 503): `VPS_BASE_URL`,
   `VPS_TOKEN_SECRET` (≥ 32), `VPS_TOKEN_KID` (k1), `VPS_MAP_SET_ID` (uco), `VPS_TOKEN_TTL_SECONDS` (600),
   `VPS_ADMIN_TOKEN_TTL_SECONDS` (1800).
 - Plantilla: `.env.example`. Valores reales de producción: los entrega el responsable (nunca al repo).
